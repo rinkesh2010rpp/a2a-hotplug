@@ -109,6 +109,20 @@ Another process (a webhook, an admin script) can manage the same agents by creat
 
 ## Safety
 
+The model only ever supplies a URL, an alias and message text. Everything it gets back from another agent is treated as untrusted outside data.
+
+| Risk | What a2a-hotplug does | What's left to you |
+|---|---|---|
+| Injected instructions in an agent card | Card text reaches the system message only if your `screen` passed it; otherwise agents are listed by alias only. Rejected URLs can never be added again. | Provide a `screen` |
+| Injected instructions in replies | Replies are labelled as untrusted outside data | Put a tool-output guard on `send_agent_task` / `check_agent_task` |
+| Leaking private data to an agent | The tool description tells the model not to | **Not screened.** Say what's allowed in your system prompt |
+| Reaching internal services (SSRF) | HTTPS only, public addresses only, redirects and endpoints re-checked | — |
+| Credential theft | No credentials are ever sent; agents needing auth are marked `needs_credentials` | — |
+| Runaway use | Daily caps on adds and sends, auto-switch-off after repeated failures, a global kill switch | Pick limits; caps aren't atomic across processes |
+| Paying or signing up for services | Nothing here pays or signs up | Tell your agent never to |
+
+Details:
+
 - **URLs**: only `https`, and every host must resolve to a public address: no localhost, private ranges or cloud metadata endpoints. Redirects are followed by hand and re-checked, and agent endpoints are re-checked on every call.
 - **Replies** from other agents are returned labelled as untrusted outside data. Screening them is up to you: put a tool-output guard (such as Taster's middleware) on `send_agent_task` and `check_agent_task`.
 - **Outgoing messages are not screened.** The tool description tells the model not to send private data, but that's an instruction, not a guarantee. Say what's allowed in your system prompt.
