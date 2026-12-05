@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "a2a-hotplug"
-version = "0.1.0"
+version = "0.1.1"
 description = "LangChain middleware that lets your agent discover, add and call A2A agents at runtime."
 readme = "README.md"
 license = "Apache-2.0"

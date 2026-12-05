@@ -535,7 +535,11 @@ class A2AMiddleware(AgentMiddleware):
         # How long send_agent_task waits for a task before handing back its id.
         self._wait_s = wait_s
         self._allow_private = allow_private
-        self._cached_at = 0.0
+        # -inf, not 0.0: time.monotonic() starts near zero in a fresh container
+        # or VM, so 0.0 read as "just cached" and the first model calls of a new
+        # process went out without the directory. It then appeared mid-run,
+        # changing the system message and breaking the provider's prompt cache.
+        self._cached_at = float("-inf")
         self._note = None
         self.tools = self._make_tools()
 
@@ -600,7 +604,7 @@ class A2AMiddleware(AgentMiddleware):
     # --- System message ------------------------------------------------------
 
     def _invalidate(self):
-        self._cached_at = 0.0
+        self._cached_at = float("-inf")
 
     def _current_note(self):
         if time.monotonic() - self._cached_at > DIRECTORY_CACHE_S:

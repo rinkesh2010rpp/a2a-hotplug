@@ -5,7 +5,7 @@ LangChain middleware that lets your agent discover, add and call [A2A](https://a
 Works with `create_agent` and deepagents' `create_deep_agent`.
 
 ```bash
-pip install "git+https://github.com/rinkesh2010rpp/a2a-hotplug@v0.1.0"
+pip install "git+https://github.com/rinkesh2010rpp/a2a-hotplug@v0.1.1"
 ```
 
 ## Quickstart
