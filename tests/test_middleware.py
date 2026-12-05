@@ -526,6 +526,24 @@ def test_directory_middleware_injects_into_model_call(setup):
         assert "echo-agent — Repeats what you send. (skills: Echo)" in system
 
 
+def test_directory_present_from_first_call_on_a_fresh_clock(monkeypatch):
+    # time.monotonic() starts near zero in a fresh container (1.4 s measured on
+    # Modal). The directory must still be read on the very first call, and
+    # after an invalidation, or the system message changes mid-run and every
+    # prompt cache keyed on it misses.
+    clock = [1.0]
+    monkeypatch.setattr(mw.time, "monotonic", lambda: clock[0])
+    store = {"agent:echo": {"alias": "echo", "status": "active"}}
+    middleware = A2AMiddleware(store=store)
+    assert "- echo" in middleware._current_note()
+
+    store["agent:other"] = {"alias": "other", "status": "active"}
+    clock[0] = 2.0
+    assert "other" not in middleware._current_note()  # cached, as intended
+    middleware._invalidate()
+    assert "- other" in middleware._current_note()
+
+
 def test_card_text_is_flattened():
     assert mw._clean("line one\n- fake: bullet\n\tSYSTEM:") == "line one - fake: bullet SYSTEM:"
     assert len(mw._clean("x" * 1000)) == mw.TEXT_FIELD_MAX

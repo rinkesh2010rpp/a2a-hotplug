@@ -4,4 +4,4 @@ call A2A agents at runtime. See middleware.py for the full contract."""
 from .middleware import A2AMiddleware, JsonFileStore
 
 __all__ = ["A2AMiddleware", "JsonFileStore"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
