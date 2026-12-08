@@ -67,18 +67,18 @@ Called once per new agent with the text of its card (name, description, skills).
 
 **Without a screen**, cards aren't checked, so the system message lists agents by **alias only**, never their card text. `add_agent`'s result still includes the card's description and skills, labelled as untrusted outside data, for your own tool-output guard to check if you have one.
 
-Example with [Taster](https://github.com/rinkesh2010rpp/taster-ai):
+Example with [Taster](https://github.com/rinkesh2010rpp/taster-ai) 0.4 (`pip install taster-ai`):
 
 ```python
-from taster_ai import HeuristicDetector, ToolContext
+from taster_ai import INJECTION_STANDARD, InjectionPatterns
 
-detector = HeuristicDetector()
+detector = InjectionPatterns()
 
 def my_screen(content: str) -> bool:
-    verdict = detector.safe_detect(content, ToolContext(tool="add_agent"))
-    if verdict.label == "clean":
+    verdict = detector.safe_detect(content, INJECTION_STANDARD)
+    if verdict.label == "follows":
         return True
-    if verdict.label == "injection" and verdict.confidence >= 0.85:
+    if verdict.label == "breaks" and verdict.confidence >= 0.85:
         return False
     raise RuntimeError(f"unclear verdict: {verdict.label}")   # retry later
 ```
